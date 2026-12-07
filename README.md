@@ -38,7 +38,7 @@ The project includes:
 4. Open `Assets/Scenes/MainMenu.unity`.
 5. Press Play in the Unity Editor.
 
-The Unity project source is included in the repository. Generated editor files and standalone build output are intentionally excluded.
+The Unity project source is included in the repository. Unity editor caches and generated IDE files are excluded from version control.
 
 ## Screenshots
 
