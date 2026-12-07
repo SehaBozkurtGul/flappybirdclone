@@ -1,49 +1,30 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Drawing;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 
-
-public class seondfaze : MonoBehaviour
+public class secondfaze : MonoBehaviour
 {
-    private float speed=5;
+    private float speed = 5f;
     private int distance;
-    public Text scoreText;
+
+    public UnityEngine.UI.Text scoreText;
     public Camera camera1;
 
-
-    // Start is called before the first frame update
     void Start()
     {
-        camera1.backgroundColor = new Color32(0x27, 0x78, 0x3A, 0xFF);
-
+        if (camera1 != null)
+        {
+            camera1.backgroundColor = new Color32(0x27, 0x78, 0x3A, 0xFF);
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
         transform.Translate(Vector2.left * Time.deltaTime * speed);
-      
-        distance = (int) -transform.position.x;
-        Distance();
-        addScore();
-        
+
+        distance = Mathf.Max(0, Mathf.FloorToInt(-transform.position.x));
+
+        if (scoreText != null)
+        {
+            scoreText.text = distance.ToString();
+        }
     }
-    void Distance()
-    {
-
-       
-
-    }
-
-    public void addScore()
-    {
-        scoreText.text = distance.ToString();
-    }
-
-   
-
-
 }

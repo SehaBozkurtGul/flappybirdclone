@@ -1,10 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using System.Linq.Expressions;
+using UnityEngine.UI;
 using TMPro;
 
 public class Logic : MonoBehaviour
@@ -15,16 +11,29 @@ public class Logic : MonoBehaviour
     public static bool isPaused;
     public GameObject pausemenu;
     public Text gameOverScore;
-  
+
+    private bool isGameOver;
 
     void Start()
     {
-        pausemenu.SetActive(false);
+        Time.timeScale = 1f;
         isPaused = false;
+        isGameOver = false;
+
+        if (pausemenu != null)
+        {
+            pausemenu.SetActive(false);
+        }
     }
 
     void Update()
     {
+        // Do not allow the pause key to resume gameplay after a game over.
+        if (isGameOver)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.P))
         {
             if (isPaused)
@@ -35,76 +44,109 @@ public class Logic : MonoBehaviour
             {
                 PauseGame();
             }
-            Debug.Log("p");
         }
-
-
     }
+
     public void PauseGame()
     {
-        pausemenu.SetActive(true);
+        if (isGameOver || isPaused)
+        {
+            return;
+        }
+
+        if (pausemenu != null)
+        {
+            pausemenu.SetActive(true);
+        }
+
         Time.timeScale = 0f;
         isPaused = true;
     }
+
     public void ResumeGame()
     {
-        pausemenu.SetActive(false);
+        if (isGameOver || !isPaused)
+        {
+            return;
+        }
+
+        if (pausemenu != null)
+        {
+            pausemenu.SetActive(false);
+        }
+
         Time.timeScale = 1f;
         isPaused = false;
     }
-
 
     public void GameOver(string causeDeath)
     {
-        switch (causeDeath)
+        // Collision and boundary checks can report the same game-over more than once.
+        if (isGameOver)
         {
-            case "tree":
-                gameOverScreen.SetActive(true);
-                gameOverScreenText.text = "Zort aðaç";
-                break;
-            case "miniplane": 
-                gameOverScreen.SetActive(true);
-                gameOverScreenText.text = "kamikaze";
-                break;
-            default:
-                gameOverScreen.SetActive(true);
-                gameOverScreenText.text = "Game Over Out of Bounds\r\nBetter Luck Next Time"; 
-
-                break;
+            return;
         }
 
-        //scoreText.SetActive(false);
-        //gameOverScore.text = scoreText.text;
-        gameOverScore.text = "Your Score : "+scoreText.text;
-       
-      
-        scoreText.enabled = false;
-        
+        isGameOver = true;
+
+        if (gameOverScreen != null)
+        {
+            gameOverScreen.SetActive(true);
+        }
+
+        if (gameOverScreenText != null)
+        {
+            switch (causeDeath)
+            {
+                case "tree":
+                    gameOverScreenText.text = "Zort aÄŸaÃ§";
+                    break;
+                case "miniplane":
+                    gameOverScreenText.text = "kamikaze";
+                    break;
+                default:
+                    gameOverScreenText.text = "Game Over: Out of Bounds\nBetter Luck Next Time";
+                    break;
+            }
+        }
+
+        string currentScore = scoreText != null ? scoreText.text : "0";
+
+        if (gameOverScore != null)
+        {
+            gameOverScore.text = "Your Score : " + currentScore;
+        }
+
+        if (scoreText != null)
+        {
+            scoreText.enabled = false;
+        }
+
+        if (pausemenu != null)
+        {
+            pausemenu.SetActive(false);
+        }
+
         Time.timeScale = 0f;
         isPaused = true;
-
-
     }
-    
+
     public void RestartGame()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Time.timeScale = 1f;
         isPaused = false;
-
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
+
     public void MainMenu()
     {
-        isPaused = false;
         Time.timeScale = 1f;
+        isPaused = false;
         SceneManager.LoadScene("MainMenu");
-        pausemenu.SetActive(false);
-
-
     }
+
     public void QuitGame()
     {
         Application.Quit();
     }
-
 }
